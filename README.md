@@ -20,12 +20,12 @@ Tim pemasaran ritel kesulitan menentukan sasaran promo dan alokasi anggaran ikla
 | Gaussian Mixture (K=4) | 0,30 | 0,92 | 1.912,81 |
 
 ### Ringkasan Segmen Bisnis (`K-Means K=4`, PCA 2D = 69,94% varians)
-| Nama Segmen | Pelanggan | Recency (rata-rata) | Frequency | Monetary (rata-rata) | Proporsi Omzet |
+| Nama Segmen | Pelanggan | Recency (rata-rata) | Frequency | Monetary (INR) | Proporsi Omzet |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **High-Value At Risk** | 1.388 (36,9%) | 1.014 hr | 1,00x | 129.466,73 | **82,7%** |
-| **Recent / Promising** | 579 (15,4%) | 154 hr | 1,00x | 39.835,08 | 10,6% |
-| **Loyal Repeaters (VIP)** | 71 (1,9%) | 650 hr | 2,01x | 108.547,29 | 3,5% |
-| **Hibernating / Low Value** | 1.721 (45,8%) | 1.074 hr | 1,00x | 3.974,37 | 3,1% |
+| **High-Value At Risk** | 1.388 (36,9%) | 1.014 hr | 1,00x | ₹129.466,73 | **82,7%** |
+| **Recent / Promising** | 579 (15,4%) | 154 hr | 1,00x | ₹39.835,08 | 10,6% |
+| **Loyal Repeaters (VIP)** | 71 (1,9%) | 650 hr | 2,01x | ₹108.547,29 | 3,5% |
+| **Hibernating / Low Value** | 1.721 (45,8%) | 1.074 hr | 1,00x | ₹3.974,37 | 3,1% |
 
 > **Insight Utama (Efek Pareto):** Segmen **High-Value At Risk** mencakup 36,9% pelanggan tetapi menyumbang **82,7% total omzet**, sehingga menjadi prioritas utama kampanye *win-back*.
 
@@ -36,7 +36,10 @@ Tim pemasaran ritel kesulitan menentukan sasaran promo dan alokasi anggaran ikla
 │   └── kamus_data.md              # Deskripsi kolom & catatan pembersihan
 ├── notebook/
 │   └── Tugas_Besar_DataScience.ipynb  # Notebook end-to-end (Restart & Run All tested)
-├── dashboard/                     # Aplikasi dashboard interaktif Streamlit (dashboard/app.py)
+├── .streamlit/
+│   └── config.toml                # Konfigurasi tema native light/dark Streamlit
+├── dashboard/
+│   └── app.py                     # Aplikasi dashboard interaktif Streamlit
 ├── report/                        # Laporan artikel ilmiah (PDF 10–15 halaman)
 ├── slides/                        # Slide presentasi / pitch deck (8–12 slide)
 ├── requirements.txt               # Daftar dependensi Python
@@ -53,7 +56,8 @@ streamlit run dashboard/app.py
 Untuk menjalankan notebook di lokal atau Google Colab, buka `notebook/Tugas_Besar_DataScience.ipynb` lalu pilih **Restart & Run All** (resolver path di dalam notebook otomatis membaca `data/retail_sales_dataset.csv` atau `/content/retail_sales_dataset.csv`).
 
 ## 5. Contributors & Roles
-- `[Nama Anggota 1 - NIM]` — Project Lead & Data Governance
-- `[Nama Anggota 2 - NIM]` — Data Engineer & Preprocessing
-- `[Nama Anggota 3 - NIM]` — Machine Learning Modeler
-- `[Nama Anggota 4 - NIM]` — Dashboard & Scientific Writer
+- Nashrul Arreva Nurhidayat (`41525010148`) — Project Lead
+- Aabid Dzaki Fadhiilah (`41525010044`)
+- Rizki Fauzi (`41525010092`)
+- Putra Ramadhan Gunarso (`41525010059`)
+- Ichsan Maulana (`41525010103`)

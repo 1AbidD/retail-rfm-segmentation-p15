@@ -1,0 +1,31 @@
+[theme]
+base = "light"
+primaryColor = "#CA521B"
+backgroundColor = "#F5F4F0"
+secondaryBackgroundColor = "#F2EEE5"
+codeBackgroundColor = "#ECE8DF"
+textColor = "#1A1A18"
+codeTextColor = "#1A1A18"
+linkColor = "#CA521B"
+borderColor = "#DDD7CC"
+dataframeBorderColor = "#DDD7CC"
+dataframeHeaderBackgroundColor = "#EFECE4"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+headingFont = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+baseFontSize = 14
+baseFontWeight = 400
+codeFontSize = "0.875rem"
+headingFontSizes = ["26px", "18px", "15px", "14px", "13px", "12px"]
+headingFontWeights = [700, 600, 600, 600, 500, 500]
+baseRadius = "8px"
+buttonRadius = "8px"
+showWidgetBorder = true
+showSidebarBorder = false
+linkUnderline = false
+chartCategoricalColors = ["#CA521B", "#2A67A5", "#2E7D5B", "#7A828A"]
+orangeColor = "#CA521B"
+blueColor = "#2A67A5"
+greenColor = "#2E7D5B"
+grayColor = "#5C5953"
+redColor = "#B42318"
