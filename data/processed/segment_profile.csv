@@ -1,0 +1,5 @@
+Cluster,Jumlah_Pelanggan,Recency_Mean,Frequency_Mean,Monetary_Mean,Total_Omzet,Proporsi_Pelanggan_%,Proporsi_Omzet_%,Nama Segmen,Prioritas Iklan,Strategi Promo
+2,1388,1013.9416426512968,1.0,129466.73154178674,179699823.38,36.92471401968609,82.69243636685268,High-Value At Risk,Prioritas 1 (Tertinggi — lindungi mayoritas omzet),"Kampanye win-back terpersonalisasi, penawaran eksklusif & survei alasan churn."
+3,579,153.72366148531952,1.0,39835.07846286701,23064510.43,15.403032721468476,10.61359173977717,Recent / Promising,Prioritas 2 (Retensi pelanggan baru),Onboarding & voucher diskon pembelian ke-2 (target konversi repeat buyer).
+0,71,650.1408450704225,2.0140845070422535,108547.29267605634,7706857.78,1.8888002128225592,3.5464633997629336,Loyal Repeaters (VIP),Prioritas 3 (Pertahankan & tingkatkan LTV),"Program VIP, early access produk baru, & upselling bundle premium."
+1,1721,1073.8547356188262,1.0,3974.3664032539223,6839884.58,45.78345304602288,3.147508493607217,Hibernating / Low Value,Prioritas 4 (Otomasi hemat biaya),Kampanye email/retargeting biaya rendah & promo clearance/bundle hemat.

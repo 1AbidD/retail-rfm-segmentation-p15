@@ -1,0 +1,6 @@
+customer_id,Recency,Frequency,Monetary,Cluster,Nama Segmen,Nearest_Other_Cluster,Nearest_Other_Segmen,Silhouette
+CUST83939,344,1,20228.5,3,Recent / Promising,2,High-Value At Risk,-0.09251865293794628
+CUST19728,367,1,9153.05,3,Recent / Promising,1,Hibernating / Low Value,-0.08723368722615148
+CUST89097,292,1,2055.62,3,Recent / Promising,1,Hibernating / Low Value,-0.08598032833384382
+CUST86469,366,1,9118.63,3,Recent / Promising,1,Hibernating / Low Value,-0.08501768557725273
+CUST40746,202,1,188753.55,3,Recent / Promising,2,High-Value At Risk,-0.08140222468794239
