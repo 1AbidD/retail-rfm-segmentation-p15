@@ -1,7 +1,25 @@
+# Python & virtual environments
 __pycache__/
 *.py[cod]
-.ipynb_checkpoints/
+*$py.class
 .venv/
 venv/
+env/
+
+# Jupyter / Colab checkpoints
+.ipynb_checkpoints/
+
+# IDE & OS artifacts
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Environment variables & secrets
+.env
+*.local
+
+# Local course materials (kept locally, excluded from public portfolio repo)
+referensi/
+lembar_kerja/
