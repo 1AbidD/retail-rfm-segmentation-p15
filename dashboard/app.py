@@ -77,464 +77,6 @@ CANDIDATE_PATHS = [
 
 OPTIMAL_K = 4
 
-# =========================================================================
-# Streamlit Custom Components v2 (CCv2) + Anime.js v4
-# Terdaftar satu kali di level modul agar tidak re-register saat rerun.
-# =========================================================================
-
-_ANIME_LOADER_JS = """
-const loadAnime = () => {
-  if (!window.__animeV4Promise) {
-    window.__animeV4Promise = import("https://cdn.jsdelivr.net/npm/animejs@4/+esm");
-  }
-  return window.__animeV4Promise;
-};
-const prefersReducedMotion = () =>
-  Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const fmtId = (val, decimals = 0) => {
-  const parts = Number(val).toFixed(decimals).split(".");
-  parts[0] = parts[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");
-  return decimals > 0 ? parts.join(",") : parts[0];
-};
-"""
-
-_ANIME_CALLOUT = st.components.v2.component(
-    "kelompok3_anime_callout",
-    html="""
-<div class="ed-callout">
-  <p class="ed-callout-title" id="co-title"></p>
-  <p class="ed-callout-body" id="co-body"></p>
-</div>
-""",
-    css=f"""
-.ed-callout {{
-  background: {TOKEN_CALLOUT};
-  border: 1px solid {TOKEN_BORDER};
-  border-radius: 10px;
-  padding: 12px 16px;
-  color: {TOKEN_INK};
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  align-items: baseline;
-  box-sizing: border-box;
-}}
-.ed-callout-title {{
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.35;
-  margin: 0;
-  letter-spacing: -0.01em;
-  color: {TOKEN_INK};
-}}
-.ed-callout-body {{
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: {TOKEN_MUTED};
-  margin: 0;
-}}
-""",
-    js=_ANIME_LOADER_JS + """
-const prevSig = new WeakMap();
-export default function (component) {
-  const { data, parentElement } = component;
-  const card = parentElement.querySelector(".ed-callout");
-  const titleEl = parentElement.querySelector("#co-title");
-  const bodyEl = parentElement.querySelector("#co-body");
-  if (!card || !titleEl || !bodyEl || !data) return;
-
-  const title = String(data.title ?? "");
-  const body = String(data.body ?? "");
-  const sig = title + "||" + body;
-
-  titleEl.textContent = title;
-  bodyEl.textContent = body;
-
-  if (prevSig.get(parentElement) === sig) return;
-  prevSig.set(parentElement, sig);
-
-  if (prefersReducedMotion()) {
-    card.style.opacity = "1";
-    card.style.transform = "none";
-    return;
-  }
-
-  let anim = null;
-  let cancelled = false;
-  (async () => {
-    try {
-      const { animate } = await loadAnime();
-      if (cancelled) return;
-      anim = animate(card, {
-        opacity: [0.35, 1],
-        translateY: [6, 0],
-        duration: 380,
-        ease: "outExpo",
-      });
-    } catch (_err) {
-      card.style.opacity = "1";
-      card.style.transform = "none";
-    }
-  })();
-
-  return () => {
-    cancelled = true;
-    anim?.pause?.();
-  };
-}
-""",
-    isolate_styles=True,
-)
-
-_ANIME_KPI = st.components.v2.component(
-    "kelompok3_anime_kpi",
-    html="""
-<div class="ed-kpi-card">
-  <div>
-    <div class="ed-kpi-label">Pelanggan dianalisis</div>
-    <div class="ed-kpi-value" id="kpi-n">0</div>
-    <div class="ed-kpi-sub" id="kpi-sub-order"></div>
-    <div class="ed-kpi-label">Total omzet (INR)</div>
-    <div class="ed-kpi-value" id="kpi-rev">₹0</div>
-    <div class="ed-kpi-sub last" id="kpi-sub-rev"></div>
-  </div>
-  <div class="ed-kpi-right">
-    <div class="ed-kpi-label">Silhouette K-Means (K=4)</div>
-    <div class="ed-kpi-value" id="kpi-sil">0,0000</div>
-    <div class="ed-kpi-sub last" id="kpi-sub-pca"></div>
-  </div>
-</div>
-""",
-    css=f"""
-.ed-kpi-card {{
-  background: {TOKEN_SURFACE};
-  border: 1px solid {TOKEN_BORDER};
-  border-radius: 10px;
-  padding: 14px 16px;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 12px;
-  align-items: center;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  box-sizing: border-box;
-}}
-.ed-kpi-right {{
-  border-left: 1px solid {TOKEN_BORDER};
-  padding-left: 12px;
-}}
-.ed-kpi-label {{
-  font-size: 11.5px;
-  color: {TOKEN_MUTED};
-  margin-bottom: 2px;
-}}
-.ed-kpi-value {{
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 19px;
-  font-weight: 600;
-  color: {TOKEN_INK};
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}}
-.ed-kpi-sub {{
-  font-size: 10.5px;
-  color: {TOKEN_MUTED};
-  margin-top: 2px;
-  margin-bottom: 8px;
-}}
-.ed-kpi-sub.last {{
-  margin-bottom: 0;
-}}
-@media (max-width: 440px) {{
-  .ed-kpi-card {{
-    grid-template-columns: 1fr;
-  }}
-  .ed-kpi-right {{
-    border-left: none;
-    border-top: 1px solid {TOKEN_BORDER};
-    padding-left: 0;
-    padding-top: 10px;
-  }}
-}}
-""",
-    js=_ANIME_LOADER_JS + """
-const prevVals = new WeakMap();
-const formatRev = (val) => (val >= 1000000 ? `₹${fmtId(val / 1e6, 2)}M` : `₹${fmtId(val, 0)}`);
-
-export default function (component) {
-  const { data, parentElement } = component;
-  if (!data) return;
-
-  const nEl = parentElement.querySelector("#kpi-n");
-  const revEl = parentElement.querySelector("#kpi-rev");
-  const silEl = parentElement.querySelector("#kpi-sil");
-  const subOrderEl = parentElement.querySelector("#kpi-sub-order");
-  const subRevEl = parentElement.querySelector("#kpi-sub-rev");
-  const subPcaEl = parentElement.querySelector("#kpi-sub-pca");
-  if (!nEl || !revEl || !silEl) return;
-
-  const targetN = Number(data.n_sel ?? 0);
-  const targetRev = Number(data.rev_sel ?? 0);
-  const targetSil = Number(data.sil_final ?? 0);
-  subOrderEl.textContent = String(data.sub_order ?? "");
-  subRevEl.textContent = String(data.sub_rev ?? "");
-  subPcaEl.textContent = String(data.sub_pca ?? "");
-
-  const prev = prevVals.get(parentElement);
-  const same = prev && prev.n === targetN && Math.abs(prev.rev - targetRev) < 0.01 && Math.abs(prev.sil - targetSil) < 0.0001;
-  if (same) {
-    nEl.textContent = fmtId(targetN, 0);
-    revEl.textContent = formatRev(targetRev);
-    silEl.textContent = fmtId(targetSil, 4);
-    return;
-  }
-
-  const start = prev || { n: 0, rev: 0, sil: 0 };
-  prevVals.set(parentElement, { n: targetN, rev: targetRev, sil: targetSil });
-
-  // Render final values immediately as safe fallback before async Anime.js load
-  nEl.textContent = fmtId(targetN, 0);
-  revEl.textContent = formatRev(targetRev);
-  silEl.textContent = fmtId(targetSil, 4);
-
-  if (prefersReducedMotion()) return;
-
-  let anim = null;
-  let cancelled = false;
-  (async () => {
-    try {
-      const { animate } = await loadAnime();
-      if (cancelled) return;
-      const state = { n: start.n, rev: start.rev, sil: start.sil };
-      anim = animate(state, {
-        n: targetN,
-        rev: targetRev,
-        sil: targetSil,
-        duration: 600,
-        ease: "outExpo",
-        onUpdate: () => {
-          nEl.textContent = fmtId(Math.round(state.n), 0);
-          revEl.textContent = formatRev(state.rev);
-          silEl.textContent = fmtId(state.sil, 4);
-        },
-        onComplete: () => {
-          nEl.textContent = fmtId(targetN, 0);
-          revEl.textContent = formatRev(targetRev);
-          silEl.textContent = fmtId(targetSil, 4);
-        },
-      });
-    } catch (_err) {
-      nEl.textContent = fmtId(targetN, 0);
-      revEl.textContent = formatRev(targetRev);
-      silEl.textContent = fmtId(targetSil, 4);
-    }
-  })();
-
-  return () => {
-    cancelled = true;
-    anim?.pause?.();
-  };
-}
-""",
-    isolate_styles=True,
-)
-
-_ANIME_MATRIX = st.components.v2.component(
-    "kelompok3_anime_matrix",
-    html="""
-<div class="ed-matrix-card">
-  <p class="ed-panel-title" id="mx-title"></p>
-  <div class="ed-matrix-wrap">
-    <table class="ed-matrix">
-      <thead>
-        <tr>
-          <th>Segmen</th>
-          <th class="num">Recency</th>
-          <th class="num">Freq</th>
-          <th class="num">Monetary</th>
-          <th class="num">Omzet</th>
-        </tr>
-      </thead>
-      <tbody id="mx-body"></tbody>
-    </table>
-  </div>
-</div>
-""",
-    css=f"""
-.ed-matrix-card {{
-  background: {TOKEN_SURFACE};
-  border: 1px solid {TOKEN_BORDER};
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  box-sizing: border-box;
-}}
-.ed-panel-title {{
-  font-size: 13.5px;
-  font-weight: 700;
-  color: {TOKEN_INK};
-  margin: 0 0 8px 0;
-}}
-.ed-matrix-wrap {{
-  width: 100%;
-  overflow-x: auto;
-}}
-.ed-matrix {{
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 11.5px;
-  color: {TOKEN_INK};
-}}
-.ed-matrix th {{
-  background: #ECE8DF;
-  border: 1px solid {TOKEN_BORDER};
-  padding: 6px 6px;
-  text-align: left;
-  font-weight: 600;
-  color: {TOKEN_INK};
-  white-space: nowrap;
-}}
-.ed-matrix th.num {{
-  text-align: right;
-}}
-.ed-matrix td {{
-  border: 1px solid {TOKEN_BORDER};
-  padding: 6px 6px;
-  white-space: nowrap;
-  transition: filter 150ms ease;
-}}
-.ed-matrix tbody tr:hover td {{
-  filter: brightness(0.96);
-}}
-.ed-matrix td.num {{
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  font-weight: 500;
-}}
-.ed-matrix td.seg {{
-  font-weight: 500;
-}}
-.ed-dot {{
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  margin-right: 5px;
-  vertical-align: middle;
-}}
-""",
-    js=_ANIME_LOADER_JS + """
-const prevSig = new WeakMap();
-
-export default function (component) {
-  const { data, parentElement } = component;
-  if (!data) return;
-
-  const titleEl = parentElement.querySelector("#mx-title");
-  const tbody = parentElement.querySelector("#mx-body");
-  if (!titleEl || !tbody) return;
-
-  const title = String(data.title ?? "");
-  const rows = Array.isArray(data.rows) ? data.rows : [];
-  titleEl.textContent = title;
-  titleEl.style.display = title ? "block" : "none";
-
-  const sig = JSON.stringify(rows);
-  if (prevSig.get(parentElement) === sig && tbody.children.length === rows.length) return;
-  prevSig.set(parentElement, sig);
-
-  tbody.replaceChildren();
-  const trs = rows.map((r) => {
-    const tr = document.createElement("tr");
-
-    const tdSeg = document.createElement("td");
-    tdSeg.className = "seg";
-    const dot = document.createElement("span");
-    dot.className = "ed-dot";
-    dot.style.background = r.color;
-    tdSeg.appendChild(dot);
-    tdSeg.appendChild(document.createTextNode(r.label));
-    tr.appendChild(tdSeg);
-
-    [
-      [r.recency, r.rec_bg, false],
-      [r.freq, r.freq_bg, false],
-      [r.monetary, r.mon_bg, false],
-      [r.rev_share, r.rev_bg, true],
-    ].forEach(([txt, bg, bold]) => {
-      const td = document.createElement("td");
-      td.className = "num";
-      td.style.background = bg;
-      if (bold) td.style.fontWeight = "600";
-      td.textContent = txt;
-      tr.appendChild(td);
-    });
-
-    tbody.appendChild(tr);
-    return tr;
-  });
-
-  if (prefersReducedMotion() || trs.length === 0) return;
-
-  let anim = null;
-  let cancelled = false;
-  (async () => {
-    try {
-      const { animate, stagger } = await loadAnime();
-      if (cancelled) return;
-      anim = animate(trs, {
-        opacity: [0, 1],
-        translateX: [-8, 0],
-        delay: stagger(60),
-        duration: 380,
-        ease: "outCubic",
-      });
-    } catch (_err) {
-      trs.forEach((tr) => {
-        tr.style.opacity = "1";
-        tr.style.transform = "none";
-      });
-    }
-  })();
-
-  return () => {
-    cancelled = true;
-    anim?.pause?.();
-  };
-}
-""",
-    isolate_styles=True,
-)
-
-
-def build_matrix_rows(profile: pd.DataFrame) -> list[dict]:
-    """Susun data baris Matriks Profil RFM beserta tint pastel design.md."""
-    rec_min = float(profile["Recency_Mean"].min())
-    rec_max = float(profile["Recency_Mean"].max())
-    mon_max = float(profile["Monetary_Mean"].max())
-
-    rows = []
-    for _, row in profile.iterrows():
-        seg = row["Nama Segmen"]
-        rec = float(row["Recency_Mean"])
-        freq = float(row["Frequency_Mean"])
-        mon = float(row["Monetary_Mean"])
-        rev_share = float(row["Proporsi_Omzet_%"])
-        rows.append({
-            "label": SEG_SHORT.get(seg, seg),
-            "color": SEG_PALETTE[seg],
-            "recency": f"{fmt_id(rec)} hr",
-            "freq": f"{fmt_id(freq, 2)}x",
-            "monetary": f"₹{fmt_id(mon)}",
-            "rev_share": f"{fmt_id(rev_share, 1)}%",
-            "rec_bg": "#D9E3EF" if rec <= rec_min * 1.5 else ("#EED4CA" if rec >= rec_max * 0.9 else "#F8F7F3"),
-            "freq_bg": "#DEEBE1" if freq > 1.5 else "#F8F7F3",
-            "mon_bg": "#F8EDE1" if mon >= mon_max * 0.7 else ("#E6E5E1" if mon < 10000 else "#F8F7F3"),
-            "rev_bg": "#EED4CA" if rev_share >= 50 else "#F8F7F3",
-        })
-    return rows
-
 
 def fmt_id(val: float, decimals: int = 0) -> str:
     """Format angka gaya Indonesia (titik ribuan, koma desimal)."""
@@ -1561,9 +1103,13 @@ def main() -> None:
                 f"Rata-rata Recency subset ini adalah {fmt_id(filtered['Recency'].mean())} hari "
                 f"dengan rata-rata belanja ₹{fmt_id(filtered['Monetary'].mean())}."
             )
-        _ANIME_CALLOUT(
-            data={"title": callout_title, "body": callout_body},
-            key="view1_callout",
+        st.html(
+            f"""
+            <div class="ed-card-callout">
+              <p class="ed-callout-title">{escape(callout_title)}</p>
+              <p class="ed-callout-body">{escape(callout_body)}</p>
+            </div>
+            """
         )
 
         col_center, col_right = st.columns([1.28, 1.0], gap="medium")
@@ -1585,22 +1131,30 @@ def main() -> None:
                 st.plotly_chart(fig_cluster, width="stretch", config=PLOTLY_CONFIG)
 
         with col_right:
-            # 1. Kartu KPI 2 panel dengan animasi count-up Anime.js v4
+            # 1. Kartu KPI 2 panel
             sub_order = (
                 f"dari {fmt_id(stats['n_valid'])} transaksi valid"
                 if n_sel == total_customers
                 else f"{fmt_id(n_sel / total_customers * 100, 1)}% dari {fmt_id(total_customers)}"
             )
-            _ANIME_KPI(
-                data={
-                    "n_sel": int(n_sel),
-                    "rev_sel": float(rev_sel),
-                    "sil_final": float(stats["sil_final"]),
-                    "sub_order": sub_order,
-                    "sub_rev": rev_sub,
-                    "sub_pca": f"PCA 2D: {fmt_id(stats['evr_total'], 1)}% varians",
-                },
-                key="view1_kpi",
+            st.html(
+                f"""
+                <div class="ed-kpi-card">
+                  <div>
+                    <div class="ed-kpi-label">Pelanggan dianalisis</div>
+                    <div class="ed-kpi-value">{fmt_id(n_sel)}</div>
+                    <div class="ed-kpi-sub">{escape(sub_order)}</div>
+                    <div class="ed-kpi-label">Total omzet (INR)</div>
+                    <div class="ed-kpi-value">{escape(rev_display)}</div>
+                    <div class="ed-kpi-sub last">{escape(rev_sub)}</div>
+                  </div>
+                  <div class="ed-kpi-right">
+                    <div class="ed-kpi-label">Silhouette K-Means (K=4)</div>
+                    <div class="ed-kpi-value">{fmt_id(stats['sil_final'], 4)}</div>
+                    <div class="ed-kpi-sub last">PCA 2D: {fmt_id(stats['evr_total'], 1)}% varians</div>
+                  </div>
+                </div>
+                """
             )
 
             # 2. Stacked bar horizontal 100% (4 segmen riil)
@@ -1608,14 +1162,12 @@ def main() -> None:
                 st.markdown("**Proporsi Omzet vs Pelanggan (Kesenjangan Pareto)**")
                 st.plotly_chart(build_pareto_stacked_bar(profile), width="stretch", config={"displayModeBar": False})
 
-            # 3. Matriks Profil RFM dengan staggered reveal Anime.js v4
-            _ANIME_MATRIX(
-                data={
-                    "title": "Matriks Profil RFM (Rata-Rata K=4)",
-                    "rows": build_matrix_rows(profile),
-                },
-                key="view1_matrix",
-            )
+            # 3. Matriks Profil RFM (nilai riil K=4 + tint pastel design.md)
+            with st.container(border=True):
+                st.html(
+                    '<p class="ed-panel-title">Matriks Profil RFM (Rata-Rata K=4)</p>'
+                    + render_rfm_matrix_html(profile)
+                )
 
     # VIEW 2: Strategi Promo & Pelanggan
     elif active_view == "Strategi Promo":
@@ -1642,13 +1194,7 @@ def main() -> None:
                 st.metric("Pangsa omzet", f"{fmt_id(seg_row['Proporsi_Omzet_%'], 1)}%")
 
         st.subheader("Ringkasan seluruh segmen")
-        _ANIME_MATRIX(
-            data={
-                "title": "",
-                "rows": build_matrix_rows(profile),
-            },
-            key="view2_matrix",
-        )
+        st.html(render_rfm_matrix_html(profile))
 
         st.subheader(f"Daftar pelanggan terfilter ({fmt_id(len(sorted_filtered))} baris)")
         if query and len(sorted_filtered) == 1:
