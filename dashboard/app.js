@@ -387,7 +387,7 @@ function init() {
       });
 
       traces.push({
-        type: "scatter",
+        type: "scattergl",
         mode: "markers",
         name: seg.short,
         x: sub.map((r) => r[5]),
@@ -397,8 +397,8 @@ function init() {
           color: seg.color,
           symbol: seg.symbol,
           size: 5.8,
-          opacity: 0.72,
-          line: { width: 0.35, color: "#FFFFFF" },
+          opacity: 0.78,
+          line: { width: 0.4, color: "#FFFFFF" },
         },
         hovertemplate:
           "<b>%{customdata[0]}</b><br>Recency: %{customdata[1]:,.0f} hr<br>" +
@@ -408,10 +408,10 @@ function init() {
       });
     });
 
-    // Centroids & callout annotations
+    // Centroids & callout annotations (scattergl so markers render above the WebGL point cloud)
     const activeSegObjs = segments.filter((s) => activeSegIds.has(s.idx));
     traces.push({
-      type: "scatter",
+      type: "scattergl",
       mode: "markers",
       name: "Centroid",
       x: activeSegObjs.map((s) => s.centroid[0]),
@@ -452,7 +452,7 @@ function init() {
     const pin = filtered.find((r) => r[0] === "CUST83939");
     if (pin) {
       traces.push({
-        type: "scatter",
+        type: "scattergl",
         mode: "markers",
         x: [pin[5]],
         y: [pin[6]],
@@ -487,6 +487,7 @@ function init() {
         margin: { l: 48, r: 16, t: 10, b: 42 },
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(0,0,0,0)",
+        hovermode: "closest",
         font: { family: "DM Sans, sans-serif", color: "#1A1A18", size: 11.5 },
         annotations,
         xaxis: {
@@ -1133,18 +1134,24 @@ function init() {
     if (e.key === "Escape" && !els.popover.hidden) setPopoverOpen(false);
   });
 
+  let filterDebounceTimer = null;
+  const scheduleUpdate = () => {
+    clearTimeout(filterDebounceTimer);
+    filterDebounceTimer = setTimeout(updateAll, 70);
+  };
+
   els.inputRecency.addEventListener("input", (e) => {
     state.maxRecency = Number(e.target.value);
     els.readoutRecency.textContent = `${fmtId(state.maxRecency)} hr`;
     state.page = 1;
-    updateAll();
+    scheduleUpdate();
   });
 
   els.inputMonetary.addEventListener("input", (e) => {
     state.minMonetary = Number(e.target.value);
     els.readoutMonetary.textContent = `₹${fmtId(state.minMonetary)}`;
     state.page = 1;
-    updateAll();
+    scheduleUpdate();
   });
 
   const handleSearchSync = (val) => {
@@ -1152,7 +1159,7 @@ function init() {
     els.inputSearch.value = val;
     els.explorerSearch.value = val;
     state.page = 1;
-    updateAll();
+    scheduleUpdate();
   };
   els.inputSearch.addEventListener("input", (e) => handleSearchSync(e.target.value));
   els.explorerSearch.addEventListener("input", (e) => handleSearchSync(e.target.value));
