@@ -68,8 +68,10 @@ streamlit run dashboard/app.py
 Untuk menjalankan notebook di lokal atau Google Colab, buka `notebook/Tugas_Besar_DataScience.ipynb` lalu pilih **Restart & Run All** (resolver path di dalam notebook otomatis membaca `data/retail_sales_dataset.csv` atau `/content/retail_sales_dataset.csv`).
 
 ## 5. Contributors & Roles
-- Nashrul Arreva Nurhidayat (`41525010148`) — Project Lead
-- Aabid Dzaki Fadhiilah (`41525010044`)
-- Rizki Fauzi (`41525010092`)
-- Putra Ramadhan Gunarso (`41525010059`)
-- Ichsan Maulana (`41525010103`)
+| No | Nama | NIM | Peran | Tanggung Jawab Utama |
+| :-: | :--- | :---: | :--- | :--- |
+| 1 | **Nashrul Arreva Nurhidayat** | `41525010148` | **Project Lead & Business Analyst** | Koordinasi tim, perumusan masalah bisnis, validasi strategi promo 4 segmen & Efek Pareto, serta finalisasi LK kelompok |
+| 2 | **Aabid Dzaki Fadhiilah** | `41525010044` | **Dashboard Developer & Scientific Writer** | Pengembangan dashboard interaktif Streamlit (`dashboard/app.py`), sistem desain (`design.md`), laporan artikel ilmiah (`report/`), & pitch deck (`slides/`) |
+| 3 | **Rizki Fauzi** | `41525010092` | **EDA & RFM Analyst** | Analisis statistik deskriptif, visualisasi EDA, perhitungan fitur RFM, penanganan 519 outlier Monetary (`log1p` + `StandardScaler`), & pemilihan `K` optimal |
+| 4 | **Putra Ramadhan Gunarso** | `41525010059` | **Machine Learning Modeler & Evaluator** | Komparasi 3 algoritma clustering (K-Means vs Agglomerative Ward vs GMM), reduksi dimensi PCA 2D, evaluasi metrik internal, & *Error Analysis* kasus *borderline* |
+| 5 | **Ichsan Maulana** | `41525010103` | **Data Engineer & Repository Maintainer** | Audit kualitas data & cleaning, ekspor `data/processed/`, grafik `dashboard/figures/`, kamus data (`data/kamus_data.md`), serta pemeliharaan & dokumentasi repositori GitHub |
