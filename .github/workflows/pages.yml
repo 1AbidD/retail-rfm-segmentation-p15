@@ -28,10 +28,27 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Prepare site directory
+        run: |
+          mkdir -p _site/dashboard
+          cp -r dashboard/. _site/dashboard/
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="id">
+            <head>
+              <meta charset="utf-8">
+              <meta http-equiv="refresh" content="0; url=./dashboard/">
+              <title>Dashboard Segmentasi RFM Kelompok 3</title>
+            </head>
+            <body>
+              <p><a href="./dashboard/">Buka dashboard</a></p>
+            </body>
+          </html>
+          HTML
       - name: Upload dashboard artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "./dashboard"
+          path: "./_site"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
