@@ -9,7 +9,7 @@ Dokumentasi struktur data mentah dan seluruh data olahan yang dihasilkan oleh pi
 - **Ukuran awal:** `4.310` baris × `21` kolom
 - **Rentang tanggal transaksi valid:** `2020-01-01` s/d `2024-12-30`
 - **Domain & satuan mata uang:** Ritel India — berdasarkan nama kota (`Mumbai`, `Delhi`, `Bangalore`, `Kochi`, `Surat`), produk (`Kurta`, `Saree`, `Dal`), dan metode pembayaran (`UPI`). Seluruh nilai moneter menggunakan satuan **INR (₹)**.
-- **Sumber dataset:** `[Isi tautan Kaggle / sumber publik dataset]`
+- **Sumber dataset:** [Retail Sales Dataset (satyakidas07, Kaggle)](https://www.kaggle.com/datasets/satyakidas07/retail-sales-dataset). Data sintetis untuk latihan, bukan transaksi ritel nyata.
 - **Ringkasan hasil pembersihan:**
   - Data mentah (`df_raw`): `4.310` baris | `4.200` `order_id` unik | `4.112` `customer_id` unik
   - Setelah hapus `30` baris kosong total dan `80` transaksi duplikat `order_id` (`109` baris duplikat persis sebelum penghapusan baris kosong) (`df_clean`): `4.200` baris

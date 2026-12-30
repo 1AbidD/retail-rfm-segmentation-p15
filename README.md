@@ -18,7 +18,7 @@
     <img src="https://img.shields.io/badge/Open_in_Colab-Notebook-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white" alt="Open in Colab" />
   </a>
   <a href="report/Laporan_Artikel_Ilmiah_Kelompok3_RFM.pdf">
-    <img src="https://img.shields.io/badge/Artikel_Ilmiah-PDF_14_Hlm-2A67A5?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Scientific Paper PDF" />
+    <img src="https://img.shields.io/badge/Artikel_Ilmiah-PDF_15_Hlm-2A67A5?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Scientific Paper PDF" />
   </a>
   <a href="slides/Presentasi_Kelompok3_RFM.pptx">
     <img src="https://img.shields.io/badge/Pitch_Deck-10_Slides-2E7D5B?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="Pitch Deck" />
@@ -274,7 +274,7 @@ Hasil segmentasi dipublikasikan dalam **dua mode antarmuka** dengan sistem desai
         <p><strong>Berkas sumber:</strong><br />
         <a href="dashboard/app.py"><code>dashboard/app.py</code></a> + <a href=".streamlit/config.toml"><code>.streamlit/config.toml</code></a></p>
         <ul>
-          <li>Prototipe interaktif berbasis Python (<code>Streamlit</code> + <code>Plotly</code>) yang membaca langsung tabel olahan dari <code>data/processed/</code>.</li>
+          <li>Prototipe interaktif berbasis Python (<code>Streamlit</code> + <code>Plotly</code>) yang membaca <code>data/retail_sales_dataset.csv</code> lalu menjalankan pipeline RFM dengan <code>@st.cache_data</code>. Versi web statis (<code>index.html</code> + <code>app.js</code>) membaca data terolah lewat <code>dashboard/data.js</code>, hasil ekspor dari <code>data/processed/*.csv</code>.</li>
           <li>Selaras dengan token desain perkamen hangat (<code>#F5F4F0</code>), aksen segmen konsisten, dan tipografi tabular monospaced (<code>IBM Plex Mono</code>).</li>
           <li>Ideal untuk eksperimen lokal, demonstrasi kelas, atau integrasi langsung dengan pipeline Python.</li>
         </ul>
@@ -302,14 +302,14 @@ retail-rfm-segmentation-p15/
 │       ├── model_comparison.csv                     # Komparasi metrik K-Means vs Ward vs GMM (K=4)
 │       └── top5_error_analysis.csv                  # Top-5 kasus borderline (audit M2)
 ├── notebook/
-│   └── Tugas_Besar_DataScience.ipynb                # Notebook end-to-end (17 cells, Restart & Run All tested)
+│   └── Tugas_Besar_DataScience.ipynb                # Notebook end-to-end (22 cells, Restart & Run All tested)
 ├── dashboard/
 │   ├── index.html                                   # Dashboard interaktif web statis (GitHub Pages)
 │   ├── app.js / styles.css / data.js                # Logic Plotly WebGL, styling editorial, & bundel data
 │   ├── app.py                                       # Companion dashboard interaktif Streamlit
 │   └── figures/                                     # 6 grafik visualisasi hasil analisis (150 DPI)
 ├── report/
-│   ├── Laporan_Artikel_Ilmiah_Kelompok3_RFM.pdf     # Laporan artikel ilmiah (14 halaman, format APA 7)
+│   ├── Laporan_Artikel_Ilmiah_Kelompok3_RFM.pdf     # Laporan artikel ilmiah (15 halaman, format APA 7)
 │   └── Laporan_Artikel_Ilmiah_Kelompok3_RFM.docx    # Dokumen sumber artikel ilmiah
 ├── slides/
 │   └── Presentasi_Kelompok3_RFM.pptx                # Pitch deck presentasi kelompok (10 slide)
