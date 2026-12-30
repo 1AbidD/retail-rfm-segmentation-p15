@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segmentasi Pelanggan Ritel | Kelompok 3 (RFM + K-Means + PCA)</title>
+  <meta name="description" content="Dashboard interaktif segmentasi pelanggan ritel Kelompok 3 menggunakan RFM, K-Means Clustering (K=4), dan PCA 2D/3D.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+  <script defer src="./data.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header Masthead -->
+    <header class="masthead">
+      <div class="masthead-brand">
+        <h1>Segmentasi Pelanggan Ritel</h1>
+        <p class="subtitle" id="masthead-subtitle">RFM + K-Means Clustering (K=4) | 3.831 transaksi valid, 2020-2024</p>
+      </div>
+
+      <nav class="nav-capsule" role="tablist" aria-label="Tampilan dashboard">
+        <button type="button" class="nav-tab is-active" role="tab" id="tab-overview" aria-selected="true" aria-controls="view-overview" data-view="overview">
+          Ringkasan &amp; Peta Klaster
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-playbook" aria-selected="false" aria-controls="view-playbook" data-view="playbook">
+          Strategi Promo &amp; Pelanggan
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-validation" aria-selected="false" aria-controls="view-validation" data-view="validation">
+          Validasi Model &amp; Error
+        </button>
+      </nav>
+
+      <div class="masthead-actions">
+        <button type="button" class="btn-outline" id="btn-export-csv">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Ekspor CSV</span>
+        </button>
+
+        <div class="popover-anchor">
+          <button type="button" class="btn-outline" id="btn-filter-toggle" aria-expanded="false" aria-controls="filter-popover">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span>Filter lanjutan</span>
+          </button>
+
+          <div class="filter-popover" id="filter-popover" hidden role="dialog" aria-label="Filter lanjutan">
+            <div class="popover-head">
+              <span class="popover-title">Filter lanjutan</span>
+              <button type="button" class="btn-icon-close" id="btn-popover-close" aria-label="Tutup panel filter">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-recency">Batas maksimum Recency</label>
+                <span class="mono-readout" id="readout-recency">1.826 hr</span>
+              </div>
+              <input type="range" id="input-recency" min="1" max="1826" step="1" value="1826">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-monetary">Batas minimum Monetary</label>
+                <span class="mono-readout" id="readout-monetary">₹0</span>
+              </div>
+              <input type="range" id="input-monetary" min="0" max="1182710" step="1000" value="0">
+            </div>
+
+            <div class="field-group">
+              <label for="input-search-id">Cari Customer ID</label>
+              <input type="text" id="input-search-id" placeholder="Contoh: CUST83939" autocomplete="off">
+            </div>
+
+            <button type="button" class="btn-primary-soft" id="btn-reset-popover">Reset semua filter</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Segment Filter Chip Bar -->
+    <section class="filter-bar" aria-label="Filter segmen pelanggan">
+      <span class="filter-label">Filter segmen:</span>
+      <div class="chip-list" id="segment-chips"></div>
+      <span class="active-filter-note" id="active-filter-note" hidden></span>
+    </section>
+
+    <!-- Error / Missing Data Fallback -->
+    <section class="state-banner is-error" id="error-state" hidden role="alert">
+      <h2>Data dashboard gagal dimuat</h2>
+      <p id="error-state-msg">Pastikan file <code>dashboard/data.js</code> tersedia di direktori yang sama dengan <code>index.html</code>.</p>
+    </section>
+
+    <!-- Empty Filter State -->
+    <section class="state-banner" id="empty-state" hidden role="status">
+      <h2>Tidak ada pelanggan yang cocok dengan filter saat ini</h2>
+      <p>Pilih minimal satu segmen, longgarkan batas Recency atau Monetary, atau kembalikan seluruh filter ke posisi awal.</p>
+      <button type="button" class="btn-accent" id="btn-reset-empty">Reset semua filter</button>
+    </section>
+
+    <!-- Main Views -->
+    <main id="main-content">
+      <!-- VIEW 1: Ringkasan & Peta Klaster (Exact 3-Column Editorial Grid from design.md) -->
+      <section class="view-panel" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="overview-grid">
+          <!-- Left Editorial Callout -->
+          <aside class="card-callout" id="callout-card">
+            <h2 class="callout-title" id="callout-title"></h2>
+            <p class="callout-body" id="callout-body"></p>
+            <div class="callout-meta" id="callout-meta"></div>
+          </aside>
+
+          <!-- Center Hero: Interactive Cluster Scatter Map -->
+          <article class="card card-map">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Peta Sebaran Klaster Interaktif</h2>
+                <p class="card-subtitle" id="map-subtitle">Elips kovarians putus-putus dan label centroid pada proyeksi PCA 2D</p>
+              </div>
+              <div class="mini-toggle" role="group" aria-label="Mode proyeksi klaster">
+                <button type="button" class="mini-toggle-btn is-active" id="btn-mode-2d" aria-pressed="true" data-mode="2d">PCA 2D</button>
+                <button type="button" class="mini-toggle-btn" id="btn-mode-3d" aria-pressed="false" data-mode="3d">RFM 3D</button>
+              </div>
+            </div>
+            <div class="chart-stage chart-map" id="chart-cluster" role="img" aria-label="Peta sebaran klaster pelanggan RFM"></div>
+          </article>
+
+          <!-- Right Analytical Stack -->
+          <div class="right-stack">
+            <!-- 1. KPI 2-Panel Card -->
+            <article class="card kpi-card" id="kpi-card">
+              <div class="kpi-col-left">
+                <div class="kpi-block">
+                  <div class="kpi-label">Pelanggan dianalisis</div>
+                  <div class="kpi-value" id="kpi-n">3.759</div>
+                  <div class="kpi-sub" id="kpi-sub-order">dari 3.831 transaksi valid</div>
+                </div>
+                <div class="kpi-block">
+                  <div class="kpi-label">Total omzet (INR)</div>
+                  <div class="kpi-value" id="kpi-rev">₹217,31M</div>
+                  <div class="kpi-sub" id="kpi-sub-rev">₹217.311.076 INR (100,0%)</div>
+                </div>
+              </div>
+              <div class="kpi-col-right">
+                <div class="kpi-label">Silhouette K-Means (K=4)</div>
+                <div class="kpi-value" id="kpi-sil">0,4347</div>
+                <div class="kpi-sub" id="kpi-sub-pca">PCA 2D: 69,9% varians</div>
+              </div>
+            </article>
+
+            <!-- 2. Revenue vs Customer Share (100% Stacked Pareto Bar) -->
+            <article class="card">
+              <h2 class="card-title">Proporsi Omzet vs Pelanggan (Kesenjangan Pareto)</h2>
+              <div class="chart-stage chart-pareto" id="chart-pareto" role="img" aria-label="Perbandingan 100 persen proporsi omzet dan pelanggan"></div>
+            </article>
+
+            <!-- 3. RFM Segment Profile Matrix -->
+            <article class="card">
+              <div class="card-header-row compact">
+                <h2 class="card-title">Matriks Profil RFM (Rata-Rata K=4)</h2>
+                <span class="matrix-hint">Klik baris untuk filter</span>
+              </div>
+              <div class="table-scroll">
+                <table class="rfm-matrix" aria-label="Matriks rata-rata RFM per segmen">
+                  <thead>
+                    <tr>
+                      <th scope="col">Segmen</th>
+                      <th scope="col" class="num">Recency</th>
+                      <th scope="col" class="num">Freq</th>
+                      <th scope="col" class="num">Monetary</th>
+                      <th scope="col" class="num">Omzet</th>
+                    </tr>
+                  </thead>
+                  <tbody id="matrix-body-overview"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Strategi Promo & Pelanggan -->
+      <section class="view-panel" id="view-playbook" role="tabpanel" aria-labelledby="tab-playbook" hidden>
+        <div class="playbook-section">
+          <div class="section-head-row">
+            <div>
+              <h2 class="section-title">Playbook strategi promo per segmen</h2>
+              <p class="card-subtitle">Pilih satu segmen untuk meninjau prioritas iklan, aksi promosi, dan metrik utamanya.</p>
+            </div>
+            <div class="seg-switcher" id="playbook-seg-tabs" role="group" aria-label="Pilih segmen fokus"></div>
+          </div>
+
+          <article class="card playbook-focus" id="playbook-focus-card">
+            <div class="playbook-copy">
+              <span class="priority-tag" id="pb-priority"></span>
+              <h3 class="pb-name" id="pb-name"></h3>
+              <p class="pb-strategy" id="pb-strategy"></p>
+            </div>
+            <div class="playbook-metrics" id="pb-metrics"></div>
+          </article>
+        </div>
+
+        <article class="card explorer-card">
+          <div class="explorer-toolbar">
+            <div>
+              <h2 class="card-title" id="explorer-count-title">Daftar pelanggan terfilter</h2>
+              <p class="card-subtitle">Klik judul kolom untuk mengurutkan. Tombol Ekspor CSV di atas mengunduh seluruh baris terfilter.</p>
+            </div>
+            <div class="explorer-controls">
+              <label class="sr-only" for="explorer-search">Cari Customer ID cepat</label>
+              <input type="text" id="explorer-search" class="inline-search" placeholder="Cari ID (mis. CUST83939)" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="single-hit-banner" id="single-hit-banner" hidden></div>
+
+          <div class="table-scroll">
+            <table class="data-table" aria-label="Tabel pelanggan RFM terfilter">
+              <thead>
+                <tr>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="id">Customer ID</button></th>
+                  <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="r">Recency (hr)</button></th>
+                  <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="f">Freq</button></th>
+                  <th scope="col" class="num"><button type="button" class="sort-btn is-active" data-sort="m">Monetary (INR) ↓</button></th>
+                  <th scope="col"><button type="button" class="sort-btn" data-sort="seg">Segmen</button></th>
+                  <th scope="col">Tetangga terdekat</th>
+                  <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="sil">Silhouette</button></th>
+                </tr>
+              </thead>
+              <tbody id="explorer-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <span class="pagination-info" id="pagination-info"></span>
+            <div class="pagination-actions">
+              <button type="button" class="btn-outline btn-sm" id="btn-prev-page">Sebelumnya</button>
+              <button type="button" class="btn-outline btn-sm" id="btn-next-page">Berikutnya</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- VIEW 3: Validasi Model & Error -->
+      <section class="view-panel" id="view-validation" role="tabpanel" aria-labelledby="tab-validation" hidden>
+        <div class="validation-grid">
+          <article class="card">
+            <h2 class="card-title">Penentuan K optimal: Kurva Elbow &amp; Silhouette (K = 2 s/d 7)</h2>
+            <p class="card-subtitle" id="elbow-rationale"></p>
+            <div class="chart-stage chart-validation" id="chart-elbow" role="img" aria-label="Kurva Elbow Inertia dan Silhouette Score K=2 sampai K=7"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Komparasi 3 model clustering (K = 4)</h2>
+                <p class="card-subtitle">K-Means unggul konsisten atas Agglomerative Ward dan Gaussian Mixture.</p>
+              </div>
+              <div class="mini-toggle" role="group" aria-label="Pilih metrik komparasi" id="metric-toggle">
+                <button type="button" class="mini-toggle-btn is-active" data-metric="sil" aria-pressed="true">Silhouette</button>
+                <button type="button" class="mini-toggle-btn" data-metric="db" aria-pressed="false">Davies-Bouldin</button>
+                <button type="button" class="mini-toggle-btn" data-metric="ch" aria-pressed="false">Calinski-Harabasz</button>
+              </div>
+            </div>
+            <div class="chart-stage chart-comp" id="chart-comp" role="img" aria-label="Perbandingan performa 3 algoritma clustering pada K=4"></div>
+            <div class="table-scroll">
+              <table class="data-table compact" aria-label="Tabel metrik perbandingan 3 model">
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col" class="num">Silhouette (↑)</th>
+                    <th scope="col" class="num">Davies-Bouldin (↓)</th>
+                    <th scope="col" class="num">Calinski-Harabasz (↑)</th>
+                    <th scope="col">Ukuran klaster</th>
+                  </tr>
+                </thead>
+                <tbody id="comp-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <article class="card error-audit-card">
+          <div class="section-head-row">
+            <div>
+              <h2 class="card-title">Audit kasus borderline (Top-5 Silhouette terendah untuk M2)</h2>
+              <p class="card-subtitle" id="error-summary-sub"></p>
+            </div>
+          </div>
+
+          <div class="audit-layout">
+            <div class="table-scroll">
+              <table class="data-table compact clickable-rows" aria-label="Lima pelanggan dengan skor Silhouette terendah">
+                <thead>
+                  <tr>
+                    <th scope="col">Customer ID</th>
+                    <th scope="col" class="num">Recency</th>
+                    <th scope="col" class="num">Freq</th>
+                    <th scope="col" class="num">Monetary (INR)</th>
+                    <th scope="col">Segmen terpilih</th>
+                    <th scope="col">Tetangga terdekat</th>
+                    <th scope="col" class="num">Silhouette</th>
+                  </tr>
+                </thead>
+                <tbody id="top5-tbody"></tbody>
+              </table>
+            </div>
+
+            <aside class="m2-inspector" id="m2-inspector">
+              <div class="inspector-kicker">Inspeksi teknis kasus terpilih</div>
+              <h3 class="inspector-id" id="m2-id"></h3>
+              <p class="inspector-text" id="m2-explanation"></p>
+              <div class="inspector-dists" id="m2-dists"></div>
+            </aside>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Editorial Diagnostics Footer -->
+    <footer class="diagnostics-footer" id="diagnostics-footer"></footer>
+  </div>
+</body>
+</html>
