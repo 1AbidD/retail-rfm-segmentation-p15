@@ -47,27 +47,14 @@ Berdasarkan `4.310` baris transaksi historis (`2020-01-01` s/d `2024-12-30`, sat
 ├── .streamlit/
 │   └── config.toml                    # Konfigurasi tema native light/dark Streamlit
 ├── dashboard/
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-│   └── app.py                     # Aplikasi dashboard interaktif Streamlit
+│   ├── app.py                         # Aplikasi dashboard interaktif Streamlit
+│   └── figures/                       # 6 grafik visualisasi hasil analisis (150 DPI)
 ├── report/
 │   └── Laporan_Artikel_Ilmiah_Kelompok3_RFM.pdf  # Laporan artikel ilmiah (PDF 10–15 hlm, APA 7)
 ├── slides/
 │   └── Presentasi_Kelompok3_RFM.pptx             # Pitch deck presentasi (10 slide)
-├── requirements.txt               # Daftar dependensi Python
-=======
->>>>>>> Stashed changes
-│   ├── app.py                         # Aplikasi dashboard interaktif Streamlit
-│   └── figures/                       # 6 grafik visualisasi hasil analisis (150 DPI)
-├── report/                            # Laporan artikel ilmiah (PDF 10–15 halaman)
-├── slides/                            # Slide presentasi / pitch deck (8–12 slide)
 ├── design.md                          # Spesifikasi sistem desain dashboard
 ├── requirements.txt                   # Daftar dependensi Python
-<<<<<<< Updated upstream
-=======
->>>>>>> eb8bdb616f0f89904399197cab5e250946fdc7af
->>>>>>> Stashed changes
 ├── .gitignore
 └── README.md
 ```
